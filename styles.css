@@ -1,0 +1,557 @@
+/* =========================================================
+   ДОЕДЬ! — стили промо-сайта
+   Порядок файла: токены → база → шапка → секции → адаптив.
+   Сайт не загружает шрифты, библиотеки или другие ресурсы.
+   ========================================================= */
+
+:root {
+  /* 1. Базовая палитра: тёмный оливковый, кислотный лайм и холодный циан. */
+  --p-olive-950: oklch(0.17 0.018 125);
+  --p-olive-900: oklch(0.24 0.028 125);
+  --p-olive-800: oklch(0.31 0.034 125);
+  --p-lime-400: oklch(0.93 0.25 124);
+  --p-paper-100: oklch(0.96 0.012 100);
+  --p-sage-300: oklch(0.79 0.027 125);
+  --p-cyan-300: oklch(0.84 0.13 215);
+  --p-coral-400: oklch(0.7 0.23 25);
+
+  /* 2. Смысловые цвета: их используют компоненты вместо случайных HEX. */
+  --surface: var(--p-olive-950);
+  --surface-raised: var(--p-olive-900);
+  --surface-soft: var(--p-olive-800);
+  --text: var(--p-paper-100);
+  --text-muted: var(--p-sage-300);
+  --accent: var(--p-lime-400);
+  --accent-cold: var(--p-cyan-300);
+  --accent-hot: var(--p-coral-400);
+  --line: color-mix(in oklch, var(--p-paper-100) 16%, transparent);
+  --line-strong: color-mix(in oklch, var(--p-paper-100) 30%, transparent);
+
+  /* 3. Общие размеры и типографика. */
+  --shell: 88rem;
+  --gutter: 1.25rem;
+  --font-display: "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-mono: "Courier New", monospace;
+}
+
+/* Сброс стилей держится коротким, чтобы не ломать доступность браузера. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body {
+  margin: 0;
+  min-width: 20rem;
+  overflow-x: clip;
+  color: var(--text);
+  background: var(--surface);
+  font: 1rem/1.65 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  /* Едва заметные строки создают фактуру дисплея, но не мешают чтению. */
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.045;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, var(--text) 4px);
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+a { color: inherit; text-decoration: none; }
+button, [role="button"] { cursor: pointer; }
+img, svg, canvas { display: block; max-width: 100%; }
+h1, h2, h3, p, dl, dd, blockquote { margin: 0; }
+ul { margin: 0; padding: 0; }
+::selection { color: var(--surface); background: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+
+/* Тонкая полоса прокрутки поддерживает общую графическую систему. */
+::-webkit-scrollbar { width: 0.65rem; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.shell { width: min(100% - (var(--gutter) * 2), var(--shell)); margin-inline: auto; }
+.section { position: relative; padding-block: 6rem; }
+.section-kicker,
+.status {
+  color: var(--accent);
+  font: 700 0.78rem/1.3 var(--font-mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.section-intro h2,
+.worlds-heading h2,
+.garage-heading h2,
+.controls-heading h2,
+.progress-heading h2,
+.soundtrack h2,
+.finale h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 0.91;
+}
+.section-intro h2,
+.worlds-heading h2,
+.garage-heading h2,
+.controls-heading h2,
+.progress-heading h2 { margin-top: 1rem; font-size: clamp(3rem, 10vw, 6.6rem); }
+.section-intro > p:last-child,
+.worlds-heading > p:last-child,
+.garage-heading > p:last-child {
+  max-width: 40rem;
+  margin-top: 1.75rem;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  color: var(--surface);
+  background: var(--accent);
+  transform: translateY(-180%);
+}
+.skip-link:focus { transform: translateY(0); }
+
+/* Кнопки имеют угловатый силуэт и заметное нажатие даже без мыши. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 3.5rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid transparent;
+  font-weight: 900;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+  clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem));
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.button:hover { transform: translate(-2px, -2px); }
+.button:active { transform: translate(2px, 2px); }
+.button-primary { color: var(--surface); background: var(--accent); }
+.button-primary span { font-size: 1.5em; }
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: 700;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.text-link:hover { transform: translateY(-2px); color: var(--accent); }
+
+/* Шапка становится плотной только после прокрутки — класс добавляет JS. */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid transparent;
+}
+.site-header.is-scrolled,
+.site-header.is-open {
+  background: color-mix(in oklch, var(--surface) 94%, transparent);
+  border-color: var(--line);
+  backdrop-filter: blur(14px);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: min(100% - (var(--gutter) * 2), var(--shell));
+  min-height: 4.75rem;
+  margin-inline: auto;
+}
+.brand { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; font: 900 1.35rem/1 var(--font-display); letter-spacing: -0.04em; }
+.brand-mark { position: relative; display: inline-block; width: 1.8rem; height: 1.8rem; background: var(--accent); transform: skewX(-9deg); }
+.brand-mark i { position: absolute; top: 0.35rem; width: 0.35rem; height: 1.1rem; background: var(--surface); transform: skewX(-18deg); }
+.brand-mark i:first-child { left: 0.55rem; }
+.brand-mark i:last-child { left: 1.05rem; height: 0.7rem; }
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 5.25rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  text-transform: uppercase;
+  font: 700 0.75rem/1 var(--font-mono);
+}
+.menu-toggle i,
+.menu-toggle i::before {
+  display: block;
+  width: 1rem;
+  height: 2px;
+  background: currentColor;
+  content: "";
+  transition: transform 180ms ease-out;
+}
+.menu-toggle i::before { transform: translateY(5px); }
+.menu-toggle[aria-expanded="true"] i { transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] i::before { transform: rotate(-90deg); }
+.header-cta { display: none; }
+.site-nav {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem var(--gutter) 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+/* Если JS не запустился, меню останется доступным; после запуска оно складывается. */
+.js .site-nav { display: none; }
+.js .site-header.is-open .site-nav { display: flex; }
+.site-nav a { display: flex; align-items: center; min-height: 3.25rem; border-bottom: 1px solid var(--line); font-weight: 700; }
+.site-nav a:hover { color: var(--accent); }
+
+/* Первый экран занимает всю высоту, но может расти вместе с содержимым. */
+.hero { position: relative; min-height: 100dvh; overflow: hidden; isolation: isolate; background: var(--surface); }
+.hero-scene { position: absolute; inset: 0; z-index: -2; transform: perspective(75rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.03); transition: transform 240ms ease-out; }
+#heroCanvas { width: 100%; height: 100%; }
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: linear-gradient(to bottom, transparent, black 45%, black);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--surface) 50%, transparent), transparent 30%, color-mix(in oklch, var(--surface) 86%, transparent) 85%);
+}
+.hero-inner { display: flex; flex-direction: column; min-height: 100dvh; padding-top: 7.5rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+.hero-copy { position: relative; z-index: 2; max-width: 46rem; }
+.status { display: flex; align-items: center; gap: 0.55rem; }
+.status span { width: 0.5rem; height: 0.5rem; background: var(--accent); border-radius: 50%; box-shadow: 0 0 1rem var(--accent); animation: statusPulse 1.8s ease-in-out infinite; }
+.hero-title {
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 1.4rem;
+  color: var(--accent);
+  font: 900 clamp(5.1rem, 24vw, 9rem)/0.78 var(--font-display);
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  text-shadow: 0 0 2.8rem color-mix(in oklch, var(--accent) 18%, transparent);
+}
+.hero-title::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent-cold);
+  transform: translate(0.3rem, 0.25rem);
+  opacity: 0.65;
+}
+.hero-slogan { margin-top: 1.7rem; font: 900 clamp(2rem, 8vw, 4.3rem)/0.95 var(--font-display); letter-spacing: -0.035em; text-transform: uppercase; }
+.hero-lead { max-width: 34rem; margin-top: 1.5rem; color: var(--text-muted); font-size: 1rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; margin-top: 2rem; }
+.hero-hud { display: none; }
+.hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin-top: auto; padding-top: 3rem; }
+.hero-stats div { display: flex; align-items: baseline; gap: 0.55rem; padding: 0.85rem 0; border-top: 1px solid var(--line-strong); }
+.hero-stats dt { font: 900 2rem/1 var(--font-display); color: var(--accent); }
+.hero-stats dd { color: var(--text-muted); font: 700 0.75rem/1.2 var(--font-mono); text-transform: uppercase; }
+.scroll-cue { display: none; }
+
+/* Два одинаковых набора слов дают бесшовную бегущую строку. */
+.marquee { overflow: hidden; padding-block: 1rem; color: var(--surface); background: var(--accent); border-block: 1px solid var(--surface); }
+.marquee-track { display: flex; align-items: center; gap: 1.75rem; width: max-content; animation: marqueeMove 22s linear infinite; }
+.marquee-track span { font: 900 1.6rem/1 var(--font-display); text-transform: uppercase; }
+.marquee-track i { font-style: normal; font-size: 0.8rem; }
+
+@keyframes marqueeMove { to { transform: translateX(-50%); } }
+@keyframes statusPulse { 50% { opacity: 0.35; transform: scale(0.75); } }
+
+/* ФИЗИКА: строки напоминают технический журнал, а не набор одинаковых карточек. */
+.physics-ledger { margin-top: 3rem; border-top: 1px solid var(--line-strong); }
+.physics-row { position: relative; display: grid; gap: 0.75rem; padding-block: 1.75rem; border-bottom: 1px solid var(--line); }
+.physics-row h3 { font: 900 1.75rem/1 var(--font-display); text-transform: uppercase; letter-spacing: -0.025em; }
+.physics-row p { max-width: 43rem; color: var(--text-muted); }
+.physics-sign { position: absolute; right: 0; top: 1.4rem; color: var(--accent); font: 400 2.5rem/1 var(--font-mono); }
+.physics-row h3,
+.physics-row p { padding-right: 3rem; }
+.physics-quote { margin-top: 4rem; max-width: 56rem; font: 900 clamp(2rem, 7vw, 4.5rem)/1.02 var(--font-display); text-transform: uppercase; letter-spacing: -0.035em; }
+.physics-quote strong { color: var(--accent); font-weight: inherit; }
+
+/* МИРЫ: слева живая сцена, справа описание выбранного этапа. */
+.worlds { overflow: hidden; background: var(--surface-raised); }
+.worlds::before {
+  content: "24";
+  position: absolute;
+  top: 1rem;
+  right: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line);
+  font: 900 clamp(12rem, 42vw, 34rem)/0.8 var(--font-display);
+  pointer-events: none;
+}
+.worlds-heading { position: relative; z-index: 1; }
+.worlds-heading h2 span { color: var(--accent); }
+.world-tabs { position: relative; z-index: 1; display: grid; gap: 0; margin-top: 3rem; border-top: 1px solid var(--line-strong); }
+.world-tab {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0.85rem 0;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  text-align: left;
+  font-weight: 700;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.world-tab span { min-width: 3.5rem; color: var(--text); font: 700 0.78rem/1 var(--font-mono); }
+.world-tab:hover { transform: translateX(0.35rem); color: var(--text); }
+.world-tab.is-active { color: var(--accent); }
+.world-tab.is-active::after { content: "●"; margin-left: auto; color: var(--accent); font-size: 0.7rem; }
+.world-panel { display: grid; margin-top: 2rem; border: 1px solid var(--line-strong); background: var(--surface); }
+.world-visual { position: relative; min-height: 22rem; overflow: hidden; background: var(--surface-raised); }
+#worldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.visual-corner { position: absolute; width: 2rem; height: 2rem; pointer-events: none; }
+.visual-corner-top { top: 1rem; left: 1rem; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.visual-corner-bottom { right: 1rem; bottom: 1rem; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.world-level,
+.world-coordinate { position: absolute; top: 1.25rem; right: 1.25rem; padding: 0.35rem 0.5rem; color: var(--surface); background: var(--accent); font: 700 0.72rem/1 var(--font-mono); text-transform: uppercase; }
+.world-coordinate { top: auto; right: auto; bottom: 1.25rem; left: 1.25rem; color: var(--text-muted); background: var(--surface); }
+.world-copy { padding: 2rem 1.5rem; }
+.world-number { color: var(--accent); font: 700 0.75rem/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.world-copy h3 { margin-top: 0.85rem; font: 900 clamp(2.4rem, 8vw, 4.5rem)/0.95 var(--font-display); letter-spacing: -0.04em; text-transform: uppercase; }
+#worldDescription { margin-top: 1.35rem; color: var(--text-muted); }
+.mechanic-list { display: grid; gap: 0.75rem; margin-top: 1.75rem; list-style: none; }
+.mechanic-list li { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.95rem; }
+.mechanic-list li::before { content: "//"; color: var(--accent); font: 700 0.8rem/1 var(--font-mono); }
+.world-tip { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 0.9rem; }
+.world-tip span { display: block; margin-bottom: 0.35rem; color: var(--text); font: 700 0.72rem/1 var(--font-mono); text-transform: uppercase; }
+/* Атрибут меняется вместе со вкладкой и окрашивает рамку сцены. */
+.world-panel[data-world="port"] .visual-corner { border-color: var(--accent-hot); }
+.world-panel[data-world="port"] .world-level { background: var(--accent-hot); }
+.world-panel[data-world="ice"] .visual-corner { border-color: var(--accent-cold); }
+.world-panel[data-world="ice"] .world-level { background: var(--accent-cold); }
+.world-panel[data-world="ruins"] .visual-corner { border-color: var(--p-paper-100); }
+.world-panel[data-world="ruins"] .world-level { background: var(--p-paper-100); }
+
+/* ГАРАЖ: SVG масштабируется вместе со сценой и никогда не требует картинки. */
+.garage-heading { display: grid; }
+.garage-layout { display: grid; gap: 1.5rem; margin-top: 3rem; }
+.garage-panel { border: 1px solid var(--line-strong); background: var(--surface-raised); }
+.car-stage { position: relative; min-height: 19rem; overflow: hidden; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 2.5rem 2.5rem; }
+.car-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3.5rem; height: 1px; background: var(--line-strong); }
+.car-stage-label { position: absolute; z-index: 1; top: 1rem; left: 1rem; color: var(--text-muted); font: 700 0.7rem/1 var(--font-mono); text-transform: uppercase; }
+#carSvg { position: absolute; inset: 2.5rem 0 0; width: 100%; height: calc(100% - 2.5rem); }
+.car-shadow ellipse { fill: color-mix(in oklch, var(--surface) 80%, transparent); }
+.car-body, .wheel { transform-box: fill-box; transform-origin: center; }
+.car-caption { padding: 1.5rem; border-top: 1px solid var(--line-strong); }
+.car-caption > p:first-child { color: var(--accent); font: 700 0.72rem/1 var(--font-mono); text-transform: uppercase; }
+.car-caption h3 { margin-top: 0.5rem; font: 900 3.3rem/0.95 var(--font-display); letter-spacing: -0.04em; text-transform: uppercase; }
+#carDescription { margin-top: 1rem; color: var(--text-muted); }
+.car-tabs { display: grid; align-content: start; border-top: 1px solid var(--line-strong); }
+.car-tab {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 4.8rem;
+  padding: 0.9rem 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  text-align: left;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.car-tab > span { font: 900 1.6rem/1 var(--font-display); text-transform: uppercase; }
+.car-tab small { grid-column: 1; color: var(--text-muted); font: 700 0.7rem/1.2 var(--font-mono); text-transform: uppercase; }
+.car-tab i { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-size: 1.5rem; opacity: 0.25; }
+.car-tab:hover { transform: translateX(-0.25rem); }
+.car-tab.is-active { color: var(--accent); }
+.car-tab.is-active i { opacity: 1; }
+.garage-note { margin-top: 1.25rem; color: var(--text-muted); font: 700 0.72rem/1.5 var(--font-mono); text-transform: uppercase; }
+
+/* УПРАВЛЕНИЕ: две педали визуально крупнее остальных элементов. */
+.controls { overflow: hidden; background: var(--surface-raised); }
+.controls-heading h2 span { color: var(--accent-cold); }
+.pedal-grid { display: grid; gap: 1rem; margin-top: 3rem; }
+.pedal { min-height: 24rem; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%); }
+.pedal-gas { color: var(--surface); background: var(--accent); }
+.pedal-brake { color: var(--text); background: var(--surface); border: 1px solid var(--accent-cold); }
+.pedal-top { display: flex; justify-content: space-between; gap: 1rem; font: 700 0.78rem/1 var(--font-mono); text-transform: uppercase; }
+.key-row { display: flex; gap: 0.75rem; margin-block: 2rem; }
+.key-row kbd { display: grid; place-items: center; width: 5.4rem; height: 6.5rem; border: 2px solid currentColor; font: 900 3rem/1 var(--font-display); box-shadow: 0.45rem 0.45rem 0 currentColor; }
+.pedal p { max-width: 29rem; font-weight: 700; }
+.secondary-controls { display: grid; gap: 1rem; margin-top: 2rem; }
+.secondary-controls > div { display: flex; align-items: center; gap: 1rem; min-height: 3rem; color: var(--text-muted); }
+.secondary-controls kbd,
+.touch-symbol { display: grid; place-items: center; flex: 0 0 3rem; min-height: 3rem; padding: 0.4rem; color: var(--text); border: 1px solid var(--line-strong); font: 700 0.85rem/1 var(--font-mono); }
+.touch-symbol { font-size: 1.7rem; }
+
+/* ПРОГРЕСС: награды выстроены как отметки на одной трассе. */
+.progress-heading h2 span { color: var(--accent); }
+.progress-principles { display: grid; gap: 0; margin-top: 3rem; border-top: 1px solid var(--line-strong); }
+.progress-principles article { position: relative; padding: 1.75rem 0 1.75rem 3.8rem; border-bottom: 1px solid var(--line); }
+.progress-principles strong { position: absolute; left: 0; top: 1.9rem; color: var(--accent); font: 700 0.75rem/1 var(--font-mono); }
+.progress-principles h3 { font: 900 1.65rem/1 var(--font-display); text-transform: uppercase; }
+.progress-principles p { margin-top: 0.75rem; color: var(--text-muted); }
+.rewards { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; margin-top: 4rem; }
+.rewards-line { display: none; }
+.rewards article { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; min-width: 0; }
+.rewards article > span { display: grid; place-items: center; flex: 0 0 3.6rem; width: 3.6rem; height: 3.6rem; color: var(--surface); background: var(--accent); border-radius: 50%; font: 900 1.4rem/1 var(--font-display); box-shadow: 0 0 0 0.4rem var(--surface), 0 0 0 calc(0.4rem + 1px) var(--line-strong); }
+.rewards small { display: block; color: var(--text-muted); font: 700 0.68rem/1 var(--font-mono); text-transform: uppercase; }
+.rewards h3 { margin-top: 0.35rem; font: 900 1.25rem/1 var(--font-display); text-transform: uppercase; }
+.save-note { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 0.85rem; }
+.save-note span { margin-right: 0.5rem; color: var(--accent); }
+
+/* Музыкальная полоса разрывает вертикальный ритм страницы. */
+.soundtrack { padding-block: 4rem; overflow: hidden; color: var(--surface); background: var(--accent-cold); }
+.soundtrack-inner { display: grid; gap: 2.5rem; }
+.soundtrack .section-kicker { color: var(--surface); opacity: 0.72; }
+.soundtrack h2 { margin-top: 0.85rem; font-size: clamp(2.8rem, 9vw, 6rem); }
+.soundtrack-inner > p { max-width: 34rem; font-weight: 700; }
+.equalizer { display: flex; align-items: center; gap: 0.35rem; height: 7rem; overflow: hidden; }
+.equalizer i { flex: 1 1 0; max-width: 0.7rem; height: 85%; background: var(--surface); transform-origin: center; animation: equalize 1.15s ease-in-out infinite alternate; }
+.equalizer i:nth-child(3n) { animation-delay: -0.8s; transform: scaleY(0.35); }
+.equalizer i:nth-child(3n + 1) { animation-delay: -0.35s; transform: scaleY(0.65); }
+.equalizer i:nth-child(4n) { animation-duration: 0.85s; }
+@keyframes equalize { from { transform: scaleY(0.18); } to { transform: scaleY(1); } }
+
+/* Финал оставляет много воздуха и одну понятную точку перехода. */
+.finale { position: relative; min-height: 85dvh; display: grid; align-items: center; overflow: hidden; padding-block: 7rem; background: var(--surface); }
+.finale::before { content: "ДОЕДЬ!"; position: absolute; left: 50%; bottom: -0.15em; color: transparent; -webkit-text-stroke: 1px var(--line); font: 900 28vw/0.7 var(--font-display); letter-spacing: -0.07em; transform: translateX(-50%); white-space: nowrap; }
+.finale-inner { position: relative; z-index: 1; }
+.finale h2 { margin-block: 1.25rem 2.5rem; font-size: clamp(2.65rem, 12vw, 10rem); }
+.finale h2 span { color: var(--accent); }
+.finale-road { position: absolute; inset: 0; opacity: 0.4; pointer-events: none; }
+.finale-road i { position: absolute; right: 8%; width: 1px; height: 35%; background: linear-gradient(transparent, var(--accent)); transform: rotate(35deg); transform-origin: bottom; }
+.finale-road i:nth-child(2) { right: 17%; height: 52%; }
+.finale-road i:nth-child(3) { right: 27%; height: 24%; }
+.site-footer { padding-block: 2rem calc(2rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-strong); background: var(--surface); }
+.footer-inner { display: grid; gap: 1.5rem; align-items: center; }
+.footer-inner p { color: var(--text-muted); font-size: 0.85rem; }
+.back-top { display: inline-flex; align-items: center; gap: 0.5rem; width: max-content; min-height: 2.75rem; font-weight: 700; }
+.back-top:hover { color: var(--accent); }
+
+/* Планшет: увеличиваем сетку, но сохраняем удобные вертикальные переходы. */
+@media (min-width: 48rem) {
+  :root { --gutter: 2rem; }
+  .section { padding-block: 8rem; }
+  .hero-inner { padding-top: 8.5rem; }
+  .hero-title { font-size: clamp(8rem, 18vw, 12rem); }
+  .hero-lead { font-size: 1.1rem; }
+  .hero-stats { grid-template-columns: repeat(4, 1fr); }
+  .hero-stats div { padding-inline: 1rem; }
+  .hero-stats div:first-child { padding-left: 0; }
+  .physics-row { grid-template-columns: minmax(11rem, 0.6fr) 1.4fr; align-items: baseline; gap: 2rem; }
+  .physics-row p { padding-right: 3rem; }
+  .world-tabs { grid-template-columns: repeat(2, 1fr); column-gap: 2rem; }
+  .world-copy { padding: 2.5rem; }
+  .car-stage { min-height: 27rem; }
+  .pedal { padding: 2rem; }
+  .pedal-grid { grid-template-columns: repeat(2, 1fr); }
+  .secondary-controls { grid-template-columns: repeat(3, 1fr); }
+  .progress-principles { grid-template-columns: repeat(3, 1fr); }
+  .progress-principles article { padding: 4.5rem 1.5rem 1.5rem 0; border-bottom: 0; border-right: 1px solid var(--line); }
+  .progress-principles article + article { padding-left: 1.5rem; }
+  .progress-principles article + article strong { left: 1.5rem; }
+  .progress-principles strong { top: 2rem; }
+  .rewards { grid-template-columns: repeat(4, 1fr); }
+  .rewards article { flex-direction: column; align-items: flex-start; }
+  .rewards-line { display: block; position: absolute; top: 1.8rem; left: 0; right: 0; height: 1px; background: var(--line-strong); }
+  .soundtrack-inner { grid-template-columns: 1fr 1fr; align-items: end; }
+  .equalizer { grid-column: 1 / -1; }
+  .footer-inner { grid-template-columns: 1fr 1fr auto; }
+}
+
+/* Компьютер: полноценное меню, асимметрия и двухколоночные сцены. */
+@media (min-width: 64rem) {
+  .menu-toggle { display: none; }
+  .site-nav,
+  .js .site-nav { position: static; display: flex; flex-direction: row; gap: 1.75rem; padding: 0; background: transparent; border: 0; }
+  .site-nav a { min-height: 2.75rem; border: 0; font-size: 0.85rem; }
+  .header-cta { display: inline-flex; align-items: center; gap: 1rem; min-height: 2.75rem; padding: 0.55rem 0.9rem; color: var(--surface); background: var(--accent); font-size: 0.78rem; font-weight: 900; text-transform: uppercase; transition: transform 180ms ease-out; }
+  .header-cta:hover { transform: translateY(-2px); }
+  .hero-inner { display: grid; grid-template-columns: 1.25fr 0.75fr; grid-template-rows: 1fr auto; align-items: center; column-gap: 2rem; padding-top: 8rem; }
+  .hero-copy { padding-bottom: 3rem; }
+  .hero-title { font-size: clamp(9rem, 15.5vw, 15rem); }
+  .hero-slogan { font-size: clamp(3rem, 4.8vw, 4.7rem); }
+  .hero-hud { display: block; align-self: end; justify-self: end; width: min(100%, 18rem); margin-bottom: 5rem; padding: 1rem; border: 1px solid var(--line-strong); background: color-mix(in oklch, var(--surface) 82%, transparent); backdrop-filter: blur(8px); font: 700 0.7rem/1.5 var(--font-mono); text-transform: uppercase; }
+  .hero-hud strong { display: block; margin-block: 0.5rem; color: var(--accent); font-size: 1rem; }
+  .hero-hud > span:last-child { color: var(--text-muted); }
+  .hud-label { color: var(--text-muted); }
+  .hud-line { display: flex; gap: 0.25rem; margin-block: 0.75rem; }
+  .hud-line i { flex: 1; height: 0.3rem; background: var(--accent); }
+  .hud-line i:nth-last-child(-n + 2) { opacity: 0.18; }
+  .hero-stats { grid-column: 1 / -1; width: 100%; padding-top: 0; }
+  .scroll-cue { position: absolute; right: var(--gutter); bottom: 9rem; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; color: var(--text-muted); font: 700 0.7rem/1 var(--font-mono); text-transform: uppercase; writing-mode: vertical-rl; }
+  .scroll-cue i { width: 1px; height: 2.5rem; background: var(--accent); }
+  .physics { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 3rem 5rem; }
+  .physics .section-intro { position: sticky; top: 8rem; align-self: start; }
+  .physics-ledger { margin-top: 0; }
+  .physics-quote { grid-column: 1 / -1; margin-top: 3rem; }
+  .worlds-heading { display: grid; grid-template-columns: 1.3fr 0.7fr; align-items: end; }
+  .worlds-heading .section-kicker { grid-column: 1 / -1; }
+  .worlds-heading > p:last-child { justify-self: end; margin-bottom: 0.5rem; }
+  .world-tabs { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .world-tab { display: block; min-height: 5.5rem; }
+  .world-tab span { display: block; margin-bottom: 0.65rem; }
+  .world-tab.is-active::after { position: absolute; right: 0; }
+  .world-panel { grid-template-columns: 1.3fr 0.7fr; min-height: 35rem; margin-top: 2.5rem; }
+  .world-visual { min-height: 35rem; }
+  .world-copy { display: flex; flex-direction: column; justify-content: center; padding: 3rem; }
+  .garage-heading { grid-template-columns: 1.2fr 0.8fr; align-items: end; }
+  .garage-heading .section-kicker { grid-column: 1 / -1; }
+  .garage-heading > p:last-child { justify-self: end; margin-bottom: 0.5rem; }
+  .garage-layout { grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.33fr); gap: 2rem; }
+  .car-tabs { padding-top: 0; }
+  .car-stage { min-height: 31rem; }
+  .car-caption { position: relative; padding: 1.75rem 2rem; }
+  .car-caption h3 { font-size: 4.2rem; }
+  #carDescription { max-width: 38rem; }
+  .controls-heading { display: flex; justify-content: space-between; align-items: flex-end; }
+  .pedal { min-height: 30rem; padding: 2.5rem; }
+  .key-row kbd { width: 7rem; height: 8rem; font-size: 4rem; }
+  .soundtrack-inner { grid-template-columns: 1fr 0.8fr 0.7fr; align-items: center; }
+  .equalizer { grid-column: auto; }
+  .finale-road i { right: 15%; }
+}
+
+/* На очень широких экранах текст не расползается, а сцена остаётся полноэкранной. */
+@media (min-width: 90rem) {
+  .hero-title { font-size: 14rem; }
+  .hero-lead { font-size: 1.15rem; }
+}
+
+/* Уменьшенная анимация: весь контент остаётся видимым, движение отключается. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hero-scene { transform: none; }
+  .marquee-track { transform: none; }
+  .equalizer i { transform: scaleY(0.55); }
+}
